@@ -1,0 +1,6 @@
+{
+  "name": "Al Hashimi Pearls",
+  "description": "The Art of Exceptional Jewellery — Discover fine jewellery, rare natural pearls, extraordinary gemstones, and exclusive high jewellery creations by Al Hashimi Pearls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

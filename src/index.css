@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #161514;
+    background-color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  .font-editorial {
+    font-family: var(--font-serif);
+  }
+
+  .font-sans-clean {
+    font-family: var(--font-sans);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .editorial-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #161514 #ece8e1;
+  }
+
+  .editorial-scrollbar::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .editorial-scrollbar::-webkit-scrollbar-track {
+    background: #ece8e1;
+  }
+
+  .editorial-scrollbar::-webkit-scrollbar-thumb {
+    background: #161514;
+    border-radius: 9999px;
+  }
+
+  .editorial-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #8e733e;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
