@@ -33,25 +33,45 @@
   }
 
   .editorial-scrollbar {
-    scrollbar-width: thin;
-    scrollbar-color: #161514 #ece8e1;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   .editorial-scrollbar::-webkit-scrollbar {
-    height: 4px;
+    display: none;
   }
 
-  .editorial-scrollbar::-webkit-scrollbar-track {
-    background: #ece8e1;
-  }
+  @media (min-width: 1024px) {
+    .editorial-scrollbar {
+      scrollbar-width: thin;
+      scrollbar-color: #161514 #ece8e1;
+      -ms-overflow-style: auto;
+    }
 
-  .editorial-scrollbar::-webkit-scrollbar-thumb {
-    background: #161514;
-    border-radius: 9999px;
-  }
+    .editorial-scrollbar::-webkit-scrollbar {
+      display: block;
+      height: 4px;
+      width: 0;
+    }
 
-  .editorial-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #8e733e;
+    .editorial-scrollbar::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    .editorial-scrollbar::-webkit-scrollbar-track {
+      background: #ece8e1;
+    }
+
+    .editorial-scrollbar::-webkit-scrollbar-thumb {
+      background: #161514;
+      border-radius: 9999px;
+    }
+
+    .editorial-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #8e733e;
+    }
   }
 
   .no-scrollbar {

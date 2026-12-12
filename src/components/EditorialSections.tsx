@@ -364,7 +364,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
           <div
             ref={scrollerRef}
             onScroll={updateScrollState}
-            className="editorial-scrollbar flex flex-nowrap gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-6"
+            className="editorial-scrollbar flex flex-nowrap gap-5 overflow-x-auto overflow-y-hidden scroll-smooth snap-x snap-mandatory pt-1 pb-4 lg:pb-6"
           >
             <AnimatePresence mode="popLayout">
               {filteredCreations.map((creation, idx) => (
@@ -382,12 +382,12 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
           </div>
 
           {/* Horizontal Scroller Controls & Progress */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 sm:mt-5">
             <div className="flex items-center gap-4">
               <span className="tabular-nums text-[10px] font-medium tracking-[0.18em] text-[#7A746E] uppercase">
                 {filteredCreations.length} {filteredCreations.length === 1 ? 'Creation' : 'Creations'}
               </span>
-              <div className="hidden h-[2px] w-32 overflow-hidden bg-[#ECE8E1] sm:block">
+              <div className="h-[2px] w-24 overflow-hidden bg-[#ECE8E1] sm:w-32">
                 <motion.div
                   animate={{ scaleX: Math.max(0.22, scrollProgress) }}
                   transition={{ duration: 0.25, ease: LUXURY_EASE }}
@@ -509,7 +509,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
           transition={{ duration: 0.85, ease: LUXURY_EASE }}
           className="flex flex-col justify-between bg-white px-4 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-16"
         >
-          <div className="editorial-scrollbar flex flex-nowrap gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pb-0">
+          <div className="no-scrollbar flex flex-nowrap gap-4 overflow-x-auto overflow-y-hidden scroll-smooth snap-x snap-mandatory pt-1 pb-2 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pt-0 sm:pb-0">
             {featuredPair.map((creation, idx) => (
               <CreationCard
                 key={creation.id}
@@ -558,7 +558,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
           transition={{ duration: 0.85, ease: LUXURY_EASE }}
           className="order-2 flex flex-col justify-between bg-white px-4 py-10 sm:px-10 sm:py-12 lg:order-1 lg:px-14 lg:py-16"
         >
-          <div className="editorial-scrollbar flex flex-nowrap gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pb-0">
+          <div className="no-scrollbar flex flex-nowrap gap-4 overflow-x-auto overflow-y-hidden scroll-smooth snap-x snap-mandatory pt-1 pb-2 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pt-0 sm:pb-0">
             {designerPair.map((creation, idx) => (
               <CreationCard
                 key={creation.id}
@@ -678,7 +678,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
           </h2>
         </motion.div>
 
-        <div className="editorial-scrollbar flex flex-nowrap gap-3.5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 sm:gap-4 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:pb-0">
+        <div className="no-scrollbar flex flex-nowrap gap-3.5 overflow-x-auto overflow-y-hidden scroll-smooth snap-x snap-mandatory pt-1 pb-2 sm:gap-4 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:pt-0 lg:pb-0">
           {COLLECTION_CATEGORIES.map((item, idx) => (
             <motion.button
               key={item.category}
@@ -753,7 +753,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
             </button>
           </motion.div>
 
-          <div className="editorial-scrollbar mt-8 flex flex-nowrap gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:pb-0">
+          <div className="no-scrollbar mt-8 flex flex-nowrap gap-5 overflow-x-auto overflow-y-hidden scroll-smooth snap-x snap-mandatory pt-1 pb-2 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:pt-0 md:pb-0">
             {journalPosts.map((article, idx) => (
               <motion.article
                 key={article.id}
@@ -820,7 +820,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
           </p>
         </motion.div>
 
-        <div className="editorial-scrollbar mt-8 flex flex-nowrap gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 sm:mt-9 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-6">
+        <div className="no-scrollbar mt-8 flex flex-nowrap gap-3 overflow-x-auto overflow-y-hidden scroll-smooth snap-x snap-mandatory pt-1 pb-2 sm:mt-9 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pt-0 sm:pb-0 lg:grid-cols-6">
           {INSTAGRAM_POSTS.map((post, idx) => (
             <motion.button
               key={post.id}
