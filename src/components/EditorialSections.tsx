@@ -3,10 +3,8 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Download,
   Heart,
   LayoutGrid,
-  Loader2,
   Minus,
   Plus,
   ShoppingBag,
@@ -24,7 +22,6 @@ import {
   JewelleryCategory,
   JewelleryCreation,
 } from '../data/jewelleryData';
-import type { PdfExportProgress } from '../utils/exportPresentationPdf';
 
 const CategoryTabIcon: React.FC<{ category: 'All' | JewelleryCategory; active: boolean }> = ({
   category,
@@ -278,10 +275,6 @@ interface EditorialSectionsProps {
   onOpenContact: () => void;
   onOpenPrivacy: () => void;
   onNavigate: (sectionId: string) => void;
-  onExportPdf: () => void;
-  isExportingPdf: boolean;
-  pdfProgress: PdfExportProgress | null;
-  pdfSaved: boolean;
 }
 
 export const EditorialSections: React.FC<EditorialSectionsProps> = ({
@@ -295,10 +288,6 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
   onOpenContact,
   onOpenPrivacy,
   onNavigate,
-  onExportPdf,
-  isExportingPdf,
-  pdfProgress,
-  pdfSaved,
 }) => {
   const [, setShowAllCollections] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -307,7 +296,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
     null,
   );
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
-  const [openFooterSection, setOpenFooterSection] = useState<'house' | 'care' | null>('house');
+  const [openFooterSection, setOpenFooterSection] = useState<'sitemap' | null>('sitemap');
 
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -1127,100 +1116,25 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
 
           {/* Mobile +/- Accordion Navigation */}
           <div className="divide-y divide-[#E5E2DC] border-y border-[#E5E2DC] md:hidden">
-            {/* House Accordion */}
+            {/* Sitemap Accordion */}
             <div>
               <button
                 type="button"
-                aria-expanded={openFooterSection === 'house'}
+                aria-expanded={openFooterSection === 'sitemap'}
                 onClick={() =>
-                  setOpenFooterSection((prev) => (prev === 'house' ? null : 'house'))
-                }
-                className="flex w-full items-center justify-between py-4 text-left"
-              >
-                <span className="font-editorial text-[22px] font-normal text-[#161514]">House</span>
-                <motion.span
-                  animate={{ rotate: openFooterSection === 'house' ? 180 : 0 }}
-                  transition={{ duration: 0.3, ease: LUXURY_EASE }}
-                  className="flex h-7 w-7 items-center justify-center text-[#161514]"
-                >
-                  {openFooterSection === 'house' ? (
-                    <Minus className="h-4 w-4" />
-                  ) : (
-                    <Plus className="h-4 w-4" />
-                  )}
-                </motion.span>
-              </button>
-              <AnimatePresence initial={false}>
-                {openFooterSection === 'house' && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.35, ease: LUXURY_EASE }}
-                    className="overflow-hidden"
-                  >
-                    <ul className="space-y-3 pb-5 text-[11px] font-medium tracking-[0.16em] text-[#5C5752] uppercase">
-                      <li>
-                        <button
-                          type="button"
-                          onClick={() => onNavigate('our-story')}
-                          className="hover:text-[#161514]"
-                        >
-                          About Us
-                        </button>
-                      </li>
-                      <li>
-                        <button
-                          type="button"
-                          onClick={() => onNavigate('collections')}
-                          className="hover:text-[#161514]"
-                        >
-                          Collections
-                        </button>
-                      </li>
-                      <li>
-                        <button
-                          type="button"
-                          onClick={() => onNavigate('high-jewellery')}
-                          className="hover:text-[#161514]"
-                        >
-                          High Jewellery
-                        </button>
-                      </li>
-                      <li>
-                        <button
-                          type="button"
-                          onClick={() => onNavigate('designers')}
-                          className="hover:text-[#161514]"
-                        >
-                          Designers
-                        </button>
-                      </li>
-                    </ul>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Client Care Accordion */}
-            <div>
-              <button
-                type="button"
-                aria-expanded={openFooterSection === 'care'}
-                onClick={() =>
-                  setOpenFooterSection((prev) => (prev === 'care' ? null : 'care'))
+                  setOpenFooterSection((prev) => (prev === 'sitemap' ? null : 'sitemap'))
                 }
                 className="flex w-full items-center justify-between py-4 text-left"
               >
                 <span className="font-editorial text-[22px] font-normal text-[#161514]">
-                  Client Care
+                  Sitemap
                 </span>
                 <motion.span
-                  animate={{ rotate: openFooterSection === 'care' ? 180 : 0 }}
+                  animate={{ rotate: openFooterSection === 'sitemap' ? 180 : 0 }}
                   transition={{ duration: 0.3, ease: LUXURY_EASE }}
                   className="flex h-7 w-7 items-center justify-center text-[#161514]"
                 >
-                  {openFooterSection === 'care' ? (
+                  {openFooterSection === 'sitemap' ? (
                     <Minus className="h-4 w-4" />
                   ) : (
                     <Plus className="h-4 w-4" />
@@ -1228,7 +1142,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
                 </motion.span>
               </button>
               <AnimatePresence initial={false}>
-                {openFooterSection === 'care' && (
+                {openFooterSection === 'sitemap' && (
                   <motion.div
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
@@ -1236,47 +1150,88 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
                     transition={{ duration: 0.35, ease: LUXURY_EASE }}
                     className="overflow-hidden"
                   >
-                    <ul className="space-y-3 pb-5 text-[11px] font-medium tracking-[0.16em] text-[#5C5752] uppercase">
-                      <li>
-                        <button
-                          type="button"
-                          onClick={() => onNavigate('journal')}
-                          className="hover:text-[#161514]"
-                        >
-                          Journal
-                        </button>
-                      </li>
-                      <li>
-                        <button
-                          type="button"
-                          onClick={onOpenContact}
-                          className="hover:text-[#161514]"
-                        >
-                          Contact Us
-                        </button>
-                      </li>
-                      <li>
-                        <button
-                          type="button"
-                          onClick={onOpenPrivacy}
-                          className="hover:text-[#161514]"
-                        >
-                          Privacy Policy
-                        </button>
-                      </li>
-                    </ul>
+                    <div className="grid grid-cols-2 gap-6 pb-5">
+                      <ul className="space-y-3 text-[11px] font-medium tracking-[0.16em] text-[#5C5752] uppercase">
+                        <li>
+                          <button
+                            type="button"
+                            onClick={() => onNavigate('our-story')}
+                            className="hover:text-[#161514]"
+                          >
+                            About Us
+                          </button>
+                        </li>
+                        <li>
+                          <button
+                            type="button"
+                            onClick={() => onNavigate('collections')}
+                            className="hover:text-[#161514]"
+                          >
+                            Collections
+                          </button>
+                        </li>
+                        <li>
+                          <button
+                            type="button"
+                            onClick={() => onNavigate('high-jewellery')}
+                            className="hover:text-[#161514]"
+                          >
+                            High Jewellery
+                          </button>
+                        </li>
+                        <li>
+                          <button
+                            type="button"
+                            onClick={() => onNavigate('designers')}
+                            className="hover:text-[#161514]"
+                          >
+                            Designers
+                          </button>
+                        </li>
+                      </ul>
+
+                      <ul className="space-y-3 text-[11px] font-medium tracking-[0.16em] text-[#5C5752] uppercase">
+                        <li>
+                          <button
+                            type="button"
+                            onClick={() => onNavigate('journal')}
+                            className="hover:text-[#161514]"
+                          >
+                            Journal
+                          </button>
+                        </li>
+                        <li>
+                          <button
+                            type="button"
+                            onClick={onOpenContact}
+                            className="hover:text-[#161514]"
+                          >
+                            Contact Us
+                          </button>
+                        </li>
+                        <li>
+                          <button
+                            type="button"
+                            onClick={onOpenPrivacy}
+                            className="hover:text-[#161514]"
+                          >
+                            Privacy Policy
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
           </div>
 
-          {/* Desktop Footer Navigation Columns + Private Salon Card */}
+          {/* Desktop Footer Sitemap + Legal Disclosure */}
           <div className="md:col-span-6 lg:col-span-5 md:flex md:flex-col md:justify-between">
-            <div className="hidden md:grid md:grid-cols-2 md:gap-8">
-              <div>
-                <h3 className="font-editorial text-[22px] font-normal text-[#161514]">House</h3>
-                <ul className="mt-4 space-y-2.5 text-[11px] font-medium tracking-[0.16em] text-[#5C5752] uppercase">
+            <div className="hidden md:block">
+              <h3 className="font-editorial text-[22px] font-normal text-[#161514]">Sitemap</h3>
+              <div className="mt-4 grid grid-cols-2 gap-8">
+                <ul className="space-y-2.5 text-[11px] font-medium tracking-[0.16em] text-[#5C5752] uppercase">
                   <li>
                     <button
                       type="button"
@@ -1314,11 +1269,8 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
                     </button>
                   </li>
                 </ul>
-              </div>
 
-              <div>
-                <h3 className="font-editorial text-[22px] font-normal text-[#161514]">Client Care</h3>
-                <ul className="mt-4 space-y-2.5 text-[11px] font-medium tracking-[0.16em] text-[#5C5752] uppercase">
+                <ul className="space-y-2.5 text-[11px] font-medium tracking-[0.16em] text-[#5C5752] uppercase">
                   <li>
                     <button
                       type="button"
@@ -1586,32 +1538,6 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
               </button>
               <button type="button" onClick={onOpenPrivacy} className="hover:text-[#161514]">
                 Privacy Policy
-              </button>
-              <button
-                type="button"
-                data-pdf-hide="true"
-                onClick={onExportPdf}
-                disabled={isExportingPdf}
-                className="inline-flex items-center gap-1.5 text-[#161514] underline underline-offset-4 hover:opacity-70 disabled:opacity-60"
-              >
-                {isExportingPdf ? (
-                  <>
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                    <span className="tabular-nums">
-                      {pdfProgress ? `PDF ${pdfProgress.current}/${pdfProgress.total}` : 'Exporting'}
-                    </span>
-                  </>
-                ) : pdfSaved ? (
-                  <>
-                    <Check className="h-3 w-3" />
-                    <span>PDF Saved</span>
-                  </>
-                ) : (
-                  <>
-                    <Download className="h-3 w-3" />
-                    <span>Presentation PDF</span>
-                  </>
-                )}
               </button>
               <span className="text-[#161514]">Powered by Fabric</span>
             </div>

@@ -13,7 +13,6 @@ import {
 } from './components/ModalsAndDrawers';
 import { Navbar } from './components/Navbar';
 import { EditorialStory, JewelleryCategory, JewelleryCreation } from './data/jewelleryData';
-import { exportPresentationPdf, PdfExportProgress } from './utils/exportPresentationPdf';
 
 const STORAGE_WISHLIST = 'al_hashimi_wishlist_v1';
 const STORAGE_BAG = 'al_hashimi_bag_v1';
@@ -27,9 +26,6 @@ export default function App() {
   const [contactOpen, setContactOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
-  const [isExportingPdf, setIsExportingPdf] = useState(false);
-  const [pdfProgress, setPdfProgress] = useState<PdfExportProgress | null>(null);
-  const [pdfSaved, setPdfSaved] = useState(false);
   const [clientEmail, setClientEmail] = useState<string | null>(() => {
     try {
       return localStorage.getItem(STORAGE_CLIENT);
@@ -71,23 +67,6 @@ export default function App() {
       // ignore storage quota errors
     }
   }, [bagItems]);
-
-  const handleExportPdf = async () => {
-    if (isExportingPdf) return;
-    setIsExportingPdf(true);
-    setPdfSaved(false);
-    setPdfProgress(null);
-    try {
-      await exportPresentationPdf(setPdfProgress);
-      setPdfSaved(true);
-      window.setTimeout(() => setPdfSaved(false), 3000);
-    } catch (error) {
-      console.error('Failed to generate Presentation PDF:', error);
-    } finally {
-      setIsExportingPdf(false);
-      setPdfProgress(null);
-    }
-  };
 
   const handleNavigate = (sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -183,10 +162,6 @@ export default function App() {
             onOpenContact={() => setContactOpen(true)}
             onOpenPrivacy={() => setPrivacyOpen(true)}
             onNavigate={handleNavigate}
-            onExportPdf={handleExportPdf}
-            isExportingPdf={isExportingPdf}
-            pdfProgress={pdfProgress}
-            pdfSaved={pdfSaved}
           />
         </main>
 
