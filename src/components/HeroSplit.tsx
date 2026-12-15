@@ -98,15 +98,14 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({ onExploreCollections }) =>
       className="relative grid w-full grid-cols-1 overflow-hidden bg-[#141414] lg:h-[88vh] lg:min-h-[620px] lg:max-h-[900px] lg:grid-cols-2"
     >
       {/* Left Side: Autoplaying Showcase Video (100% Reference Split Layout) */}
-      <div className="relative h-[40vh] min-h-[265px] w-full overflow-hidden bg-[#121212] sm:h-[46vh] sm:min-h-[340px] lg:h-full">
-        {videoFailed ? (
-          <img
-            src={BRAND_ASSETS.heroVideoPoster}
-            alt="Al Hashimi Pearls multi-strand natural pearl choker and ring showcase"
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-          />
-        ) : (
+      <div className="relative h-[34vh] min-h-[210px] w-full overflow-hidden bg-[#121212] sm:h-[44vh] sm:min-h-[320px] lg:h-full">
+        <img
+          src={BRAND_ASSETS.heroVideoPoster}
+          alt="Al Hashimi Pearls multi-strand natural pearl choker and ring showcase"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        {!videoFailed && (
           <video
             ref={videoRef}
             poster={BRAND_ASSETS.heroVideoPoster}
@@ -125,19 +124,19 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({ onExploreCollections }) =>
               }
             }}
             onError={() => setVideoFailed(true)}
-            className="h-full w-full object-cover"
+            className="relative z-[1] h-full w-full object-cover"
           >
             <source src={BRAND_ASSETS.heroVideo} type="video/mp4" />
           </video>
         )}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/35"
+          className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-b from-black/45 via-transparent to-black/35"
         />
 
         {/* Subtle Video Controls */}
         {!videoFailed && (
-          <div className="absolute bottom-3.5 left-4 z-10 flex items-center gap-2 sm:bottom-5 sm:left-5">
+          <div data-pdf-hide="true" className="absolute bottom-3.5 left-4 z-10 flex items-center gap-2 sm:bottom-5 sm:left-5">
             <button
               type="button"
               onClick={togglePlay}
@@ -159,7 +158,7 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({ onExploreCollections }) =>
       </div>
 
       {/* Right Side: Auto-Cycling Editorial Images with Ripple Wave Reveal + Overlaid Headline & CTA */}
-      <div className="relative h-[54vh] min-h-[380px] w-full overflow-hidden bg-[#1C1A18] sm:h-[56vh] sm:min-h-[440px] lg:h-full">
+      <div className="relative h-[50vh] min-h-[345px] w-full overflow-hidden bg-[#1C1A18] sm:h-[54vh] sm:min-h-[420px] lg:h-full">
         {/* Base Layer (previous slide stays visible underneath during ripple expansion) */}
         <img
           src={previousSlideData.src}
@@ -250,7 +249,7 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({ onExploreCollections }) =>
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.85, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
-              className="font-editorial text-[30px] leading-[1.08] font-normal tracking-[-0.01em] text-balance sm:text-[44px] lg:text-[50px]"
+              className="font-editorial text-[29px] leading-[1.1] font-normal tracking-[-0.01em] text-balance sm:text-[42px] lg:text-[48px]"
             >
               The Art of Exceptional Jewellery
             </motion.h1>

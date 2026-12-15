@@ -1,5 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Heart, LayoutGrid, Minus, Plus } from 'lucide-react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Heart,
+  LayoutGrid,
+  Loader2,
+  Minus,
+  Plus,
+  ShoppingBag,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BRAND_ASSETS,
@@ -13,6 +24,7 @@ import {
   JewelleryCategory,
   JewelleryCreation,
 } from '../data/jewelleryData';
+import type { PdfExportProgress } from '../utils/exportPresentationPdf';
 
 const CategoryTabIcon: React.FC<{ category: 'All' | JewelleryCategory; active: boolean }> = ({
   category,
@@ -116,6 +128,7 @@ interface CreationCardProps {
   className?: string;
   onSelectCreation: (creation: JewelleryCreation) => void;
   onToggleWishlist: (id: string) => void;
+  onAddToBag: (id: string, note?: string) => void;
 }
 
 const CreationCard: React.FC<CreationCardProps> = ({
@@ -125,7 +138,17 @@ const CreationCard: React.FC<CreationCardProps> = ({
   className = '',
   onSelectCreation,
   onToggleWishlist,
+  onAddToBag,
 }) => {
+  const [justAdded, setJustAdded] = useState(false);
+
+  const handleQuickAdd = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onAddToBag(creation.id, '18k Yellow Gold · Standard');
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 1600);
+  };
+
   return (
     <motion.article
       layout
@@ -162,7 +185,7 @@ const CreationCard: React.FC<CreationCardProps> = ({
         </button>
 
         {creation.isNew && (
-          <span className="pointer-events-none absolute bottom-3 left-3 bg-[#141414] px-2 py-0.5 text-[9px] font-medium tracking-[0.18em] text-white uppercase">
+          <span className="pointer-events-none absolute left-3 top-3 bg-[#141414] px-2 py-0.5 text-[9px] font-medium tracking-[0.18em] text-white uppercase">
             New
           </span>
         )}
@@ -180,6 +203,33 @@ const CreationCard: React.FC<CreationCardProps> = ({
             }`}
           />
         </motion.button>
+
+        {/* Desktop Hover Add to Cart Quick-Action Bar */}
+        <div
+          data-pdf-hide="true"
+          className={`pointer-events-none absolute inset-x-3 bottom-3 z-10 hidden transition-all duration-300 lg:block ${
+            justAdded
+              ? 'translate-y-0 opacity-100'
+              : 'translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={handleQuickAdd}
+            className={`pointer-events-auto flex w-full items-center justify-center gap-2 py-2.5 text-[10px] font-semibold tracking-[0.18em] uppercase shadow-lg backdrop-blur-xs transition-colors ${
+              justAdded
+                ? 'bg-[#8E733E] text-white'
+                : 'bg-[#161514]/92 text-white hover:bg-black'
+            }`}
+          >
+            {justAdded ? (
+              <Check className="h-3.5 w-3.5" />
+            ) : (
+              <ShoppingBag className="h-3.5 w-3.5" />
+            )}
+            <span>{justAdded ? 'Added to Cart' : 'Add to Cart'}</span>
+          </button>
+        </div>
       </div>
 
       <button
@@ -187,17 +237,31 @@ const CreationCard: React.FC<CreationCardProps> = ({
         onClick={() => onSelectCreation(creation)}
         className="mt-3 flex flex-col text-left"
       >
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="truncate text-[11px] font-medium tracking-[0.1em] text-[#161514] uppercase group-hover:underline">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="truncate text-[12px] font-medium tracking-[0.08em] text-[#161514] uppercase group-hover:underline">
             {creation.name}
           </h3>
           <span className="shrink-0 text-[10px] tracking-[0.12em] text-[#7A746E] uppercase">
             {creation.category}
           </span>
         </div>
-        <span className="tabular-nums mt-0.5 text-[11px] text-[#5C5752]">
+        <span className="tabular-nums mt-1.5 text-[15px] font-semibold tracking-[0.01em] text-[#161514] sm:text-[16px]">
           {creation.priceLabel}
         </span>
+      </button>
+
+      {/* Mobile & Tablet Direct Add to Cart Button */}
+      <button
+        type="button"
+        onClick={handleQuickAdd}
+        className={`mt-2.5 flex w-full items-center justify-center gap-1.5 border py-2 text-[10px] font-semibold tracking-[0.15em] uppercase transition-colors lg:hidden ${
+          justAdded
+            ? 'border-[#161514] bg-[#161514] text-white'
+            : 'border-[#161514] bg-white text-[#161514] active:bg-[#161514] active:text-white'
+        }`}
+      >
+        {justAdded ? <Check className="h-3.5 w-3.5" /> : <ShoppingBag className="h-3.5 w-3.5" />}
+        <span>{justAdded ? 'Added to Cart' : 'Add to Cart'}</span>
       </button>
     </motion.article>
   );
@@ -208,11 +272,16 @@ interface EditorialSectionsProps {
   onSelectCategory: (cat: 'All' | JewelleryCategory) => void;
   wishlistIds: string[];
   onToggleWishlist: (id: string) => void;
+  onAddToBag: (id: string, note?: string) => void;
   onSelectCreation: (creation: JewelleryCreation) => void;
   onSelectStory: (story: EditorialStory) => void;
   onOpenContact: () => void;
   onOpenPrivacy: () => void;
   onNavigate: (sectionId: string) => void;
+  onExportPdf: () => void;
+  isExportingPdf: boolean;
+  pdfProgress: PdfExportProgress | null;
+  pdfSaved: boolean;
 }
 
 export const EditorialSections: React.FC<EditorialSectionsProps> = ({
@@ -220,11 +289,16 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
   onSelectCategory,
   wishlistIds,
   onToggleWishlist,
+  onAddToBag,
   onSelectCreation,
   onSelectStory,
   onOpenContact,
   onOpenPrivacy,
   onNavigate,
+  onExportPdf,
+  isExportingPdf,
+  pdfProgress,
+  pdfSaved,
 }) => {
   const [, setShowAllCollections] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -290,7 +364,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
   return (
     <>
       {/* SECTION 3: DISCOVER OUR COLLECTIONS (Single-Row Horizontal Scroller) */}
-      <section id="collections" className="mx-auto max-w-[1440px] px-4 py-12 sm:px-5 sm:py-16 lg:px-10 lg:py-20">
+      <section id="collections" data-pdf-section="collections" className="mx-auto max-w-[1440px] px-4 py-12 sm:px-5 sm:py-16 lg:px-10 lg:py-20">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -299,7 +373,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
           className="flex flex-col justify-between gap-5 border-b border-[#E5E2DC] pb-5 sm:gap-6 sm:pb-6 md:flex-row md:items-end"
         >
           <div className="max-w-xl">
-            <h2 className="font-editorial text-[28px] leading-[1.12] font-normal text-[#161514] sm:text-[38px]">
+            <h2 className="font-editorial text-[26px] leading-[1.16] font-normal text-[#161514] sm:text-[34px]">
               Discover the World of Al Hashimi
             </h2>
             <p className="mt-2 text-[13px] leading-[1.6] text-[#6B6560] sm:text-[14px]">
@@ -375,7 +449,8 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
                   isWishlisted={wishlistIds.includes(creation.id)}
                   onSelectCreation={onSelectCreation}
                   onToggleWishlist={onToggleWishlist}
-                  className="w-[58vw] shrink-0 snap-start sm:w-[46%] md:w-[31.5%] lg:w-[calc(25%-15px)]"
+                  onAddToBag={onAddToBag}
+                  className="w-[72vw] shrink-0 snap-start sm:w-[46%] md:w-[31.5%] lg:w-[calc(25%-15px)]"
                 />
               ))}
             </AnimatePresence>
@@ -432,6 +507,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
       {/* SECTION 4: HIGH JEWELLERY (Reference Split 1: Large Typographic Hierarchy Left + Tall Portrait Right) */}
       <section
         id="high-jewellery"
+        data-pdf-section="high-jewellery"
         className="mx-auto grid max-w-[1440px] grid-cols-1 items-stretch lg:grid-cols-2"
       >
         <motion.div
@@ -442,7 +518,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
           className="flex flex-col justify-between bg-white px-5 py-10 sm:px-12 sm:py-14 lg:px-16 lg:py-20"
         >
           <div className="pt-2 sm:pt-4">
-            <h2 className="font-editorial text-[38px] leading-[1.06] font-normal tracking-[-0.01em] text-[#161514] sm:text-[62px] xl:text-[72px]">
+            <h2 className="font-editorial text-[36px] leading-[1.08] font-normal text-[#161514] sm:text-[54px] xl:text-[62px]">
               High Jewellery
               <br />
               Natural Pearls
@@ -455,7 +531,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
             <p className="text-[10px] font-medium tracking-[0.2em] text-[#7A746E] uppercase">
               A Celebration of Extraordinary Beauty
             </p>
-            <p className="mt-3 font-editorial text-[20px] leading-[1.35] text-[#161514] sm:text-[22px]">
+            <p className="mt-3 text-[15px] leading-[1.65] text-[#161514] sm:text-[17px]">
               Discover exceptional high jewellery creations defined by rare gemstones, artistic
               expression and remarkable attention to detail.
             </p>
@@ -486,7 +562,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
       </section>
 
       {/* SECTION 5: FEATURED CREATIONS (Reference Split 2: Left Full Lifestyle Image + Right 2-Up Product Cards & Text) */}
-      <section className="mx-auto grid max-w-[1440px] grid-cols-1 items-stretch lg:grid-cols-2">
+      <section data-pdf-section="featured" className="mx-auto grid max-w-[1440px] grid-cols-1 items-stretch lg:grid-cols-2">
         <motion.div
           initial={{ opacity: 0.8, scale: 1.04 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -518,13 +594,14 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
                 isWishlisted={wishlistIds.includes(creation.id)}
                 onSelectCreation={onSelectCreation}
                 onToggleWishlist={onToggleWishlist}
-                className="w-[68vw] shrink-0 snap-start sm:w-auto"
+                onAddToBag={onAddToBag}
+                className="w-[72vw] shrink-0 snap-start sm:w-auto"
               />
             ))}
           </div>
 
           <div className="mt-8 max-w-md pt-2 sm:mt-12 sm:pt-4">
-            <h2 className="font-editorial text-[28px] leading-[1.12] font-normal text-[#161514] sm:text-[40px]">
+            <h2 className="font-editorial text-[26px] leading-[1.16] font-normal text-[#161514] sm:text-[34px]">
               Jewellery Beyond Imagination
             </h2>
             <p className="mt-2.5 text-[13px] leading-[1.65] text-[#5C5752] sm:mt-3">
@@ -549,6 +626,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
       {/* SECTION 7: DESIGNERS & COLLABORATIONS (Reference Split 3: Left 2-Up Cards & Text + Right Tall Lifestyle Photo) */}
       <section
         id="designers"
+        data-pdf-section="designers"
         className="mx-auto grid max-w-[1440px] grid-cols-1 items-stretch lg:grid-cols-2"
       >
         <motion.div
@@ -567,13 +645,14 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
                 isWishlisted={wishlistIds.includes(creation.id)}
                 onSelectCreation={onSelectCreation}
                 onToggleWishlist={onToggleWishlist}
-                className="w-[68vw] shrink-0 snap-start sm:w-auto"
+                onAddToBag={onAddToBag}
+                className="w-[72vw] shrink-0 snap-start sm:w-auto"
               />
             ))}
           </div>
 
           <div className="mt-8 max-w-md pt-2 sm:mt-12 sm:pt-4">
-            <h2 className="font-editorial text-[28px] leading-[1.12] font-normal text-[#161514] sm:text-[40px]">
+            <h2 className="font-editorial text-[26px] leading-[1.16] font-normal text-[#161514] sm:text-[34px]">
               Inspired by Creative Excellence
             </h2>
             <p className="mt-2.5 text-[13px] leading-[1.65] text-[#5C5752] sm:mt-3">
@@ -620,6 +699,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
       {/* SECTION 6: BRAND STORY (Reference Split 4: Left Macro Craftsmanship Photo + Right Centered Editorial Manifesto) */}
       <section
         id="our-story"
+        data-pdf-section="our-story"
         className="mx-auto grid max-w-[1440px] grid-cols-1 items-stretch border-b border-[#E5E2DC] lg:grid-cols-2"
       >
         <motion.div
@@ -647,10 +727,10 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
           <p className="text-[10px] font-medium tracking-[0.22em] text-[#7A746E] uppercase">
             Our Heritage &amp; Craft
           </p>
-          <h2 className="font-editorial mt-3 max-w-md text-[28px] leading-[1.18] font-normal text-[#161514] sm:mt-4 sm:text-[38px]">
+          <h2 className="font-editorial mt-3 max-w-md text-[26px] leading-[1.16] font-normal text-[#161514] sm:mt-4 sm:text-[34px]">
             The World of Al Hashimi Pearls
           </h2>
-          <p className="font-editorial mt-4 max-w-md text-[18px] leading-[1.45] text-[#3F3B37] sm:mt-5 sm:text-[20px]">
+          <p className="mt-4 max-w-md text-[14px] leading-[1.65] text-[#4C4742] sm:mt-5 sm:text-[15px]">
             A passion for exceptional jewellery, inspired by beauty, creativity and the timeless art
             of fine craftsmanship.
           </p>
@@ -665,7 +745,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
       </section>
 
       {/* SECTION 3B: COLLECTION CATEGORIES PORTRAIT STRIP (Horizontal Scroller on Mobile, 4-Column on Desktop) */}
-      <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-5 sm:py-16 lg:px-10 lg:py-20">
+      <section data-pdf-section="categories" className="mx-auto max-w-[1440px] px-4 py-12 sm:px-5 sm:py-16 lg:px-10 lg:py-20">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -673,7 +753,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
           transition={{ duration: 0.75, ease: LUXURY_EASE }}
           className="mb-6 flex items-baseline justify-between sm:mb-8"
         >
-          <h2 className="font-editorial whitespace-nowrap text-[28px] font-normal text-[#161514] sm:text-[34px]">
+          <h2 className="font-editorial whitespace-nowrap text-[26px] font-normal text-[#161514] sm:text-[34px]">
             Our collections
           </h2>
         </motion.div>
@@ -693,7 +773,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
                 setShowAllCollections(true);
                 onNavigate('collections');
               }}
-              className="group relative aspect-[3/4] w-[54vw] shrink-0 snap-start overflow-hidden bg-[#1D1B1A] text-left sm:w-[42vw] md:w-[31vw] lg:w-auto"
+              className="group relative aspect-[3/4] w-[66vw] shrink-0 snap-start overflow-hidden bg-[#1D1B1A] text-left sm:w-[42vw] md:w-[31vw] lg:w-auto"
             >
               <img
                 src={item.image}
@@ -709,7 +789,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
                 Collection
               </span>
               <div className="absolute inset-x-0 bottom-6 px-4 text-center text-white transition-transform duration-500 ease-out group-hover:-translate-y-1">
-                <span className="font-editorial block text-[26px] leading-none font-normal">
+                <span className="font-editorial block text-[22px] leading-none font-normal">
                   {item.title}
                 </span>
                 <span className="mt-1.5 block text-[11px] font-light text-white/80">
@@ -722,7 +802,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
       </section>
 
       {/* SECTION 9: EDITORIAL JOURNAL */}
-      <section id="journal" className="border-t border-[#E5E2DC] bg-[#FAF9F6] py-12 sm:py-16 lg:py-20">
+      <section id="journal" data-pdf-section="journal" className="border-t border-[#E5E2DC] bg-[#FAF9F6] py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-5 lg:px-10">
           {/* Editorial Journal */}
           <motion.div
@@ -736,7 +816,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
               <p className="text-[10px] font-medium tracking-[0.2em] text-[#7A746E] uppercase">
                 Editorial Journal
               </p>
-              <h2 className="font-editorial mt-2 text-[28px] leading-[1.12] font-normal text-[#161514] sm:text-[38px]">
+              <h2 className="font-editorial mt-2 text-[26px] leading-[1.16] font-normal text-[#161514] sm:text-[34px]">
                 The Jewellery Edit
               </h2>
               <p className="mt-2 text-[13px] leading-[1.6] text-[#6B6560] sm:text-[14px]">
@@ -803,7 +883,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
       </section>
 
       {/* SECTION 10: INSTAGRAM GALLERY + CENTERED FOLLOW BOX (Matching Reference Social Box) */}
-      <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-5 sm:py-16 lg:px-10 lg:py-20">
+      <section data-pdf-section="gallery" className="mx-auto max-w-[1440px] px-4 py-12 sm:px-5 sm:py-16 lg:px-10 lg:py-20">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -811,7 +891,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
           transition={{ duration: 0.75, ease: LUXURY_EASE }}
           className="mx-auto max-w-xl text-center"
         >
-          <h2 className="font-editorial text-[28px] leading-[1.15] font-normal text-[#161514] sm:text-[38px]">
+          <h2 className="font-editorial text-[26px] leading-[1.16] font-normal text-[#161514] sm:text-[34px]">
             A Glimpse Into Our World
           </h2>
           <p className="mt-2 text-[13px] leading-[1.6] text-[#6B6560] sm:text-[14px]">
@@ -876,13 +956,13 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
       </section>
 
       {/* SECTION 10B: FREQUENTLY ASKED QUESTIONS */}
-      <section id="faq" className="border-t border-[#E5E2DC] bg-[#FAF9F6] py-12 sm:py-16 lg:py-20">
+      <section id="faq" data-pdf-section="faq" className="border-t border-[#E5E2DC] bg-[#FAF9F6] py-12 sm:py-16 lg:py-20">
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-8 px-4 sm:gap-12 sm:px-5 lg:grid-cols-12 lg:px-10">
           <div className="lg:col-span-4">
             <p className="text-[10px] font-medium tracking-[0.2em] text-[#7A746E] uppercase">
               Client Guidance
             </p>
-            <h2 className="font-editorial mt-2 text-[28px] leading-[1.15] font-normal text-[#161514] sm:text-[38px]">
+            <h2 className="font-editorial mt-2 text-[26px] leading-[1.16] font-normal text-[#161514] sm:text-[34px]">
               Frequently Asked Questions
             </h2>
             <p className="mt-3 text-[13px] leading-[1.65] text-[#5C5752]">
@@ -909,7 +989,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
                     onClick={() => setOpenFaqId(isOpen ? null : item.id)}
                     className="flex w-full items-center justify-between gap-4 py-4 text-left sm:gap-6 sm:py-5"
                   >
-                    <span className="font-editorial text-[19px] leading-[1.25] font-normal text-[#161514] sm:text-[24px]">
+                    <span className="text-[15px] leading-[1.4] font-medium text-[#161514] sm:text-[17px]">
                       {item.question}
                     </span>
                     <motion.span
@@ -943,7 +1023,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
       </section>
 
       {/* SECTION 11: GIANT EDITORIAL WORDMARK & FOOTER (100% Reference Structure) */}
-      <footer className="border-t border-[#E5E2DC] bg-white pt-10">
+      <footer data-pdf-section="footer" className="border-t border-[#E5E2DC] bg-white pt-10">
         {/* Giant Full-Width Serif Wordmark with Live Video Knockout */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -953,6 +1033,12 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
           className="mx-auto max-w-[1440px] px-4 sm:px-8"
         >
           <div className="relative isolate overflow-hidden bg-white">
+            <img
+              src={BRAND_ASSETS.heroVideoPoster}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[2px] h-[calc(100%-4px)] w-[calc(100%-4px)] object-cover object-center"
+            />
             <video
               poster={BRAND_ASSETS.heroVideoPoster}
               autoPlay
@@ -968,7 +1054,7 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
             <div className="relative z-10 bg-white py-2 mix-blend-screen">
               <p
                 aria-hidden="true"
-                className="font-editorial select-none text-center text-[14vw] leading-[0.95] font-semibold tracking-[-0.03em] text-black xl:text-[196px]"
+                className="font-editorial select-none text-center text-[13.5vw] leading-[0.95] font-semibold tracking-[-0.02em] text-black xl:text-[184px]"
               >
                 Al Hashimi
               </p>
@@ -1185,130 +1271,308 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
             </div>
           </div>
 
-          {/* Desktop Footer Navigation Columns */}
-          <div className="hidden md:col-span-3 md:block lg:col-span-2">
-            <h3 className="font-editorial text-[22px] font-normal text-[#161514]">House</h3>
-            <ul className="mt-4 space-y-2.5 text-[11px] font-medium tracking-[0.16em] text-[#5C5752] uppercase">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('our-story')}
-                  className="hover:text-[#161514]"
-                >
-                  About Us
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('collections')}
-                  className="hover:text-[#161514]"
-                >
-                  Collections
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('high-jewellery')}
-                  className="hover:text-[#161514]"
-                >
-                  High Jewellery
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('designers')}
-                  className="hover:text-[#161514]"
-                >
-                  Designers
-                </button>
-              </li>
-            </ul>
-          </div>
+          {/* Desktop Footer Navigation Columns + Private Salon Card */}
+          <div className="md:col-span-6 lg:col-span-5 md:flex md:flex-col md:justify-between">
+            <div className="hidden md:grid md:grid-cols-2 md:gap-8">
+              <div>
+                <h3 className="font-editorial text-[22px] font-normal text-[#161514]">House</h3>
+                <ul className="mt-4 space-y-2.5 text-[11px] font-medium tracking-[0.16em] text-[#5C5752] uppercase">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('our-story')}
+                      className="hover:text-[#161514]"
+                    >
+                      About Us
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('collections')}
+                      className="hover:text-[#161514]"
+                    >
+                      Collections
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('high-jewellery')}
+                      className="hover:text-[#161514]"
+                    >
+                      High Jewellery
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('designers')}
+                      className="hover:text-[#161514]"
+                    >
+                      Designers
+                    </button>
+                  </li>
+                </ul>
+              </div>
 
-          <div className="hidden md:col-span-3 md:block lg:col-span-3">
-            <h3 className="font-editorial text-[22px] font-normal text-[#161514]">Client Care</h3>
-            <ul className="mt-4 space-y-2.5 text-[11px] font-medium tracking-[0.16em] text-[#5C5752] uppercase">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('journal')}
-                  className="hover:text-[#161514]"
-                >
-                  Journal
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={onOpenContact}
-                  className="hover:text-[#161514]"
-                >
-                  Contact Us
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={onOpenPrivacy}
-                  className="hover:text-[#161514]"
-                >
-                  Privacy Policy
-                </button>
-              </li>
-            </ul>
+              <div>
+                <h3 className="font-editorial text-[22px] font-normal text-[#161514]">Client Care</h3>
+                <ul className="mt-4 space-y-2.5 text-[11px] font-medium tracking-[0.16em] text-[#5C5752] uppercase">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('journal')}
+                      className="hover:text-[#161514]"
+                    >
+                      Journal
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={onOpenContact}
+                      className="hover:text-[#161514]"
+                    >
+                      Contact Us
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={onOpenPrivacy}
+                      className="hover:text-[#161514]"
+                    >
+                      Privacy Policy
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Legal, Licensing & Privacy Disclosure */}
+            <div className="mt-2 space-y-2.5 border-t border-[#E5E2DC] pt-6 text-[11.5px] leading-[1.65] text-[#6B6560] md:mt-8">
+              <p>
+                © 2026 Al Hashimi Pearls W.L.L. All rights reserved. Registered in the Kingdom of
+                Bahrain &amp; serving private collectors in Dubai, UAE (Department of Economy and
+                Tourism · Trade Compliance).
+              </p>
+              <p>
+                Al Hashimi Pearls is an independent private jewellery house offering natural Bahraini
+                pearls, rare gemstones, and bespoke commissions. We are a private company and not a
+                government entity. All official pearl provenance and gemological certificates are
+                issued directly by accredited independent laboratories.
+              </p>
+              <p>
+                We value your privacy: we never sell your personal data. Al Hashimi Pearls operates
+                independently and is not affiliated with any UAE or Bahrain government entity.
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Standard E-Commerce Payment Methods Row */}
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-3 px-4 pb-6 text-[#3F3B37] sm:justify-start sm:gap-5 sm:px-5 lg:px-10">
-          {/* Visa */}
+        {/* Accepted GCC & International Payment Methods */}
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-2.5 px-4 pb-6 sm:justify-start sm:gap-3 sm:px-5 lg:px-10">
+          {/* VISA */}
           <span
             aria-label="Visa"
-            className="inline-flex h-6 items-center border border-[#D8D4CC] px-2 text-[10px] font-semibold tracking-[0.12em] uppercase"
+            className="inline-flex h-10 w-[72px] items-center justify-center rounded-md border border-[#E5E2DC] bg-white px-2 shadow-[0_1px_2px_rgba(22,21,20,0.04)]"
           >
-            VISA
+            <svg viewBox="0 0 64 22" className="h-4 w-12" aria-hidden="true">
+              <path d="M5 4h9.5l-1 3H6.5L5 4z" fill="#F7B600" />
+              <text
+                x="32"
+                y="17"
+                textAnchor="middle"
+                fill="#1A1F71"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontWeight="800"
+                fontStyle="italic"
+                fontSize="17"
+                letterSpacing="0.5"
+              >
+                VISA
+              </text>
+            </svg>
           </span>
 
           {/* Mastercard */}
           <span
             aria-label="Mastercard"
-            className="inline-flex h-6 items-center gap-1 border border-[#D8D4CC] px-2"
+            className="inline-flex h-10 w-[72px] flex-col items-center justify-center rounded-md border border-[#E5E2DC] bg-white px-2 shadow-[0_1px_2px_rgba(22,21,20,0.04)]"
           >
-            <svg viewBox="0 0 28 16" className="h-3.5 w-6" aria-hidden="true">
-              <circle cx="10" cy="8" r="6" fill="currentColor" fillOpacity="0.85" />
-              <circle cx="18" cy="8" r="6" fill="currentColor" fillOpacity="0.45" />
+            <svg viewBox="0 0 46 28" className="h-7 w-11" aria-hidden="true">
+              <circle cx="17" cy="11" r="8" fill="#EB001B" />
+              <circle cx="29" cy="11" r="8" fill="#F79E1B" fillOpacity="0.92" />
+              <path d="M23 4.8a8 8 0 0 1 0 12.4 8 8 0 0 1 0-12.4z" fill="#FF5F00" />
+              <text
+                x="23"
+                y="26"
+                textAnchor="middle"
+                fill="#161514"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontWeight="600"
+                fontSize="6.4"
+              >
+                mastercard
+              </text>
             </svg>
-            <span className="text-[9px] font-medium tracking-[0.06em] uppercase">Mastercard</span>
           </span>
 
-          {/* American Express */}
+          {/* Benefit */}
           <span
-            aria-label="American Express"
-            className="inline-flex h-6 items-center border border-[#D8D4CC] px-2 text-[9px] font-semibold tracking-[0.1em] uppercase"
+            aria-label="Benefit"
+            className="inline-flex h-10 w-[72px] flex-col items-center justify-center rounded-md border border-[#E5E2DC] bg-white px-2 shadow-[0_1px_2px_rgba(22,21,20,0.04)]"
           >
-            AMEX
+            <svg viewBox="0 0 44 28" className="h-7 w-10" aria-hidden="true">
+              <text
+                x="22"
+                y="17"
+                textAnchor="middle"
+                fill="#E35252"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontWeight="800"
+                fontSize="16"
+              >
+                B
+              </text>
+              <text
+                x="22"
+                y="26"
+                textAnchor="middle"
+                fill="#6B6560"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontWeight="600"
+                fontSize="6.5"
+              >
+                benefit
+              </text>
+            </svg>
           </span>
 
-          {/* PayPal */}
+          {/* Knet */}
           <span
-            aria-label="PayPal"
-            className="inline-flex h-6 items-center border border-[#D8D4CC] px-2 text-[10px] font-semibold italic tracking-[0.02em]"
+            aria-label="Knet"
+            className="inline-flex h-10 w-[72px] items-center justify-center rounded-md border border-[#E5E2DC] bg-white px-2 shadow-[0_1px_2px_rgba(22,21,20,0.04)]"
           >
-            PayPal
+            <svg viewBox="0 0 44 26" className="h-6 w-10" aria-hidden="true">
+              <rect x="2" y="1" width="40" height="24" rx="2.5" fill="#0057A8" />
+              <text
+                x="22"
+                y="6"
+                textAnchor="middle"
+                fill="#FFFFFF"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontWeight="700"
+                fontSize="4.2"
+                letterSpacing="0.6"
+              >
+                KNET
+              </text>
+              <rect x="6" y="7.5" width="32" height="11" rx="1" fill="#FFD100" />
+              <text
+                x="22"
+                y="16"
+                textAnchor="middle"
+                fill="#161514"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontWeight="800"
+                fontSize="9"
+              >
+                K
+              </text>
+              <text
+                x="22"
+                y="23"
+                textAnchor="middle"
+                fill="#FFFFFF"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontWeight="700"
+                fontSize="4"
+                letterSpacing="0.5"
+              >
+                KNET
+              </text>
+            </svg>
+          </span>
+
+          {/* mada */}
+          <span
+            aria-label="mada"
+            className="inline-flex h-10 w-[72px] items-center justify-center rounded-md border border-[#E5E2DC] bg-white px-2 shadow-[0_1px_2px_rgba(22,21,20,0.04)]"
+          >
+            <svg viewBox="0 0 56 22" className="h-5 w-13" aria-hidden="true">
+              <rect x="2" y="4" width="16" height="5.5" rx="0.8" fill="#009ADE" />
+              <rect x="2" y="12" width="16" height="5.5" rx="0.8" fill="#78BE20" />
+              <text
+                x="38"
+                y="17"
+                textAnchor="middle"
+                fill="#374151"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontWeight="700"
+                fontSize="9.5"
+                letterSpacing="-0.2"
+              >
+                mada
+              </text>
+            </svg>
+          </span>
+
+          {/* JCB */}
+          <span
+            aria-label="JCB"
+            className="inline-flex h-10 w-[72px] items-center justify-center rounded-md border border-[#E5E2DC] bg-white px-2 shadow-[0_1px_2px_rgba(22,21,20,0.04)]"
+          >
+            <svg viewBox="0 0 46 28" className="h-7 w-10" aria-hidden="true">
+              <rect x="4" y="3" width="11.5" height="22" rx="3" fill="#0E4C96" />
+              <rect x="17.25" y="3" width="11.5" height="22" rx="3" fill="#E4002B" />
+              <rect x="30.5" y="3" width="11.5" height="22" rx="3" fill="#007B40" />
+              <text
+                x="9.75"
+                y="17"
+                textAnchor="middle"
+                fill="#FFFFFF"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontWeight="800"
+                fontSize="8.5"
+              >
+                J
+              </text>
+              <text
+                x="23"
+                y="17"
+                textAnchor="middle"
+                fill="#FFFFFF"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontWeight="800"
+                fontSize="8.5"
+              >
+                C
+              </text>
+              <text
+                x="36.25"
+                y="17"
+                textAnchor="middle"
+                fill="#FFFFFF"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontWeight="800"
+                fontSize="8.5"
+              >
+                B
+              </text>
+            </svg>
           </span>
 
           {/* Apple Pay */}
           <span
             aria-label="Apple Pay"
-            className="inline-flex h-6 items-center gap-1 border border-[#D8D4CC] px-2 text-[10px] font-medium tracking-[0.02em]"
+            className="inline-flex h-10 w-[72px] items-center justify-center gap-1 rounded-md border border-[#E5E2DC] bg-white px-2 text-[#161514] shadow-[0_1px_2px_rgba(22,21,20,0.04)]"
           >
-            <svg viewBox="0 0 14 16" className="h-3 w-2.5" fill="currentColor" aria-hidden="true">
+            <svg viewBox="0 0 14 16" className="h-4 w-3.5 shrink-0" fill="currentColor" aria-hidden="true">
               <path d="M11.6 8.5c0-1.9 1.5-2.8 1.6-2.9-.9-1.3-2.2-1.5-2.7-1.5-1.1-.1-2.2.7-2.8.7-.6 0-1.5-.7-2.4-.7-1.3 0-2.4.7-3.1 1.9-1.3 2.3-.3 5.7.9 7.5.6.9 1.4 1.9 2.3 1.9.9 0 1.3-.6 2.4-.6 1.1 0 1.4.6 2.4.6 1 0 1.6-.9 2.2-1.8.7-1 1-2 1-2.1 0 0-1.8-.7-1.8-3zM9.7 2.8c.5-.6.9-1.5.8-2.4-.8 0-1.7.5-2.2 1.2-.5.6-.9 1.5-.8 2.3.8.1 1.7-.4 2.2-1.1z" />
             </svg>
-            <span>Pay</span>
+            <span className="text-[13px] font-semibold tracking-[-0.02em]">Pay</span>
           </span>
         </div>
 
@@ -1323,10 +1587,37 @@ export const EditorialSections: React.FC<EditorialSectionsProps> = ({
               <button type="button" onClick={onOpenPrivacy} className="hover:text-[#161514]">
                 Privacy Policy
               </button>
+              <button
+                type="button"
+                data-pdf-hide="true"
+                onClick={onExportPdf}
+                disabled={isExportingPdf}
+                className="inline-flex items-center gap-1.5 text-[#161514] underline underline-offset-4 hover:opacity-70 disabled:opacity-60"
+              >
+                {isExportingPdf ? (
+                  <>
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    <span className="tabular-nums">
+                      {pdfProgress ? `PDF ${pdfProgress.current}/${pdfProgress.total}` : 'Exporting'}
+                    </span>
+                  </>
+                ) : pdfSaved ? (
+                  <>
+                    <Check className="h-3 w-3" />
+                    <span>PDF Saved</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-3 w-3" />
+                    <span>Presentation PDF</span>
+                  </>
+                )}
+              </button>
               <span className="text-[#161514]">Powered by Fabric</span>
             </div>
           </div>
         </div>
+
       </footer>
     </>
   );

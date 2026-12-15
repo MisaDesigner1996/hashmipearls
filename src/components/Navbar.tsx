@@ -55,7 +55,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-40">
+    <div data-pdf-header="true" className="fixed top-0 left-0 right-0 z-40">
       {/* Slim Top Announcement Bar */}
       <AnimatePresence initial={false}>
         {showAnnouncement && (

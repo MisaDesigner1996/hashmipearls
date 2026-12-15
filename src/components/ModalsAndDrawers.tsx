@@ -138,11 +138,11 @@ export const CreationDetailModal: React.FC<CreationDetailModalProps> = ({
               <span>{creation.category}</span>
             </div>
 
-            <h2 className="font-editorial mt-3 text-[32px] leading-[1.12] font-normal text-[#161514]">
+            <h2 className="font-editorial mt-3 text-[26px] leading-[1.15] font-normal text-[#161514] sm:text-[30px]">
               {creation.name}
             </h2>
 
-            <p className="tabular-nums mt-2 text-[16px] font-medium text-[#161514]">
+            <p className="tabular-nums mt-2.5 text-[18px] font-semibold text-[#161514]">
               {creation.priceLabel}
             </p>
 
